@@ -790,7 +790,7 @@ th{font-size:12px;color:var(--mut);font-weight:500}
 #svgmap{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;width:100%;height:min(78vh,760px);min-height:420px}
 #ipmaBadge{padding:3px 10px;font-size:12px;border-bottom:1px solid var(--line)}
 #svgwrap{position:relative}
-.wcan{position:absolute;inset:0;pointer-events:none;z-index:450}
+.wcan{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:450}
 .lv{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 .tog,.hours{max-width:100%}.leaflet-control-layers-expanded{max-width:48vw;font-size:13px}
 #tAviso{color:var(--mut);padding:5px 12px;font-size:12px;border-bottom:1px solid var(--line)}
@@ -1215,7 +1215,7 @@ function drawWaves(now){
   if(zooming){can.style.display='none';return}
   can.style.display='';
   const r=can.parentElement.getBoundingClientRect(),dp=devicePixelRatio||1,W=r.width,Hh=r.height;
-  if(can.width!==Math.round(W*dp)||can.height!==Math.round(Hh*dp)){can.width=Math.round(W*dp);can.height=Math.round(Hh*dp)}
+  if(can.width!==Math.round(W*dp)||can.height!==Math.round(Hh*dp)){can.width=Math.round(W*dp);can.height=Math.round(Hh*dp);can.style.width=W+'px';can.style.height=Hh+'px'}
   cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,W,Hh);
   const w=waveAt(cur*24+wHour),t=(now-t0)/1000;
   const fa=proj(FOCUS[0],FOCUS[1]),fb=proj(FOCUS[0],FOCUS[1]-.01173),mpp=1000/Math.max(1,Math.hypot(fb[0]-fa[0],fb[1]-fa[1]));
