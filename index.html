@@ -850,8 +850,6 @@ th{font-size:12px;color:var(--mut);font-weight:500}
       <span>Afluencia / ocupación<span class="scale"></span>baja → saturada</span>
       <span>● mirador · ■ aparcamiento · línea discontinua: recorrido a pie</span>
       <span>Olas: crestas que avanzan desde la dirección del mar de fondo, con grosor y color según la altura y separación según el periodo. Crecen sobre la cabeza del cañón y bajan al abrigo del promontorio. Trazos blancos finos: viento.</span>
-      <span>Ubicaciones aproximadas: arrastra un punto para corregirlo.</span>
-      <button id="resetPos">Restablecer posiciones</button>
     </div>
   </div>
   </div>
@@ -951,8 +949,7 @@ const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponen
 const gd=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cur=3,hour=9,selSpot=null,selPark=null;
-const pos=store.get('nz_pos',{});
-const llOf=o=>pos[o.id]||o.ll;
+const llOf=o=>o.ll;
 
 // avisos IPMA del día (nivel máximo por tipo)
 function warnDay(d){const out={};const W=(DATA.ipma&&DATA.ipma.warnings)||[];
@@ -1135,12 +1132,12 @@ function drawMap(){
   const pk=R[cur].parkAt(hour);
   ['spots','parks','route','zone','ipma'].forEach(k=>lyr[k].clearLayers());
   SP.forEach(s=>{const c=s.off?'#888':col(s.sat);
-    const m=L.marker(llOf(s),{icon:icon(c,s.off?'×':'','',s.id===selSpot&&!selPark),draggable:true,title:s.n,zIndexOffset:s.id===selSpot&&!selPark?1000:0}).bindTooltip(`${s.s}${s.off?' (cerrado)':' · '+s.sc}`,{permanent:true,direction:'right',className:'lbl',offset:[12,0]});
-    m.on('click',()=>{selPark=null;showSpot(s.id,false)}).on('dragend',e=>{const l=e.target.getLatLng();pos[s.id]=[+l.lat.toFixed(6),+l.lng.toFixed(6)];store.set('nz_pos',pos);drawMap()});
+    const m=L.marker(llOf(s),{icon:icon(c,s.off?'×':'','',s.id===selSpot&&!selPark),title:s.n,zIndexOffset:s.id===selSpot&&!selPark?1000:0}).bindTooltip(`${s.s}${s.off?' (cerrado)':' · '+s.sc}`,{permanent:true,direction:'right',className:'lbl',offset:[12,0]});
+    m.on('click',()=>{selPark=null;showSpot(s.id,false)});
     lyr.spots.addLayer(m)});
   pk.forEach(p=>{const c=p.off||p.full?'#888':col(p.occ);
-    const m=L.marker(llOf(p),{icon:icon(c,p.off?'×':'P','p',p.id===selPark),draggable:true,title:p.n,zIndexOffset:p.id===selPark?1000:0}).bindTooltip(p.n+(p.off?' · cerrado':p.full?' · lleno':' · '+Math.round(p.occ*100)+' %'),{direction:'top',className:'lbl'});
-    m.on('click',()=>{selPark=p.id;renderParks();drawMap()}).on('dragend',e=>{const l=e.target.getLatLng();pos[p.id]=[+l.lat.toFixed(6),+l.lng.toFixed(6)];store.set('nz_pos',pos);drawMap()});
+    const m=L.marker(llOf(p),{icon:icon(c,p.off?'×':'P','p',p.id===selPark),title:p.n,zIndexOffset:p.id===selPark?1000:0}).bindTooltip(p.n+(p.off?' · cerrado':p.full?' · lleno':' · '+Math.round(p.occ*100)+' %'),{direction:'top',className:'lbl'});
+    m.on('click',()=>{selPark=p.id;renderParks();drawMap()});
     lyr.parks.addLayer(m)});
   const s=SP.find(x=>x.id===selSpot);
   if(s&&s.best&&!s.off){
@@ -1190,7 +1187,6 @@ $('svgmap').addEventListener('dblclick',e=>zoomAt(.6,...rel(e)));
  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)last=null};
  $('svgmap').addEventListener('pointerup',up);$('svgmap').addEventListener('pointercancel',up);
  $('svgmap').addEventListener('click',e=>{if(moved>4)e.stopImmediatePropagation()},true);}
-$('resetPos').addEventListener('click',()=>{for(const k in pos)delete pos[k];store.set('nz_pos',pos);drawMap()});
 
 // ---------- olas animadas por horas ----------
 let SERIES=[];
