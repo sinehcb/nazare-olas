@@ -820,6 +820,9 @@ th{font-size:12px;color:var(--mut);font-weight:500}
 .lbl{background:#0b1433dd;color:#eef2ff;border:0;border-radius:6px;font:600 12px "Red Hat Text";box-shadow:none;padding:2px 6px}
 .lbl::before{display:none}
 .leaflet-control-layers{font:14px "Red Hat Text"}
+.pop .leaflet-popup-content-wrapper,.pop .leaflet-popup-tip{background:#0b1433;color:#eef2ff;border:1px solid #26346b}
+.pop .leaflet-popup-content{margin:10px 14px;font:14px/1.45 "Red Hat Text",system-ui,sans-serif}
+.pop .links a{color:#4fc1c6;font-weight:600}.pop a.leaflet-popup-close-button{color:#a9b4dc}
 </style>
 <section class="w grid" id="grid">
   <div class="col" id="colL">
@@ -1040,7 +1043,7 @@ function renderParks(){
   $('parks').innerHTML=order.map(p=>`<li data-p="${p.id}" class="${p.id===selPark?'sel':''}" tabindex="0" title="${esc(p.n)}"><div class="t"><span>${p.n}</span>${parkTag(p)}</div>
    <div class="m">${p.off?'Restringido en días de prueba o de olas gigantes':`${p.fillH==null?'No se llena':'Se llena ~'+hm(p.fillH)} · cola ${p.qm}′${p.full?'':' · buscar '+p.search+'′'} · salir ${p.exit}′${p.dead?' (sin salida)':''}`} · <a href="${gd(p.q)}">ir</a></div></li>`).join('');
 }
-$('parks').addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('[data-p]');if(li){selPark=li.dataset.p;renderParks();drawMap();focusMap(PARKS.find(p=>p.id===selPark))}});
+$('parks').addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('[data-p]');if(li){selPark=li.dataset.p;openPop=selPark;renderParks();drawMap();focusMap(PARKS.find(p=>p.id===selPark))}});
 
 function sun(date){ // salida y puesta del sol aproximadas en Nazaré, hora de Lisboa
   const d=new Date(date+'T12:00:00Z'),N=Math.round((d-Date.UTC(d.getUTCFullYear(),0,0))/864e5),lat=39.60*Math.PI/180,lon=-9.07;
@@ -1086,7 +1089,7 @@ function showSpot(id,fly=true){
    <div class="links"><a href="${gm(p.q)}">Ver en Google Maps</a>${b&&!p.off?`<a href="${gd(b.p.q)}">Cómo llegar al aparcamiento</a>`:''}</div>`;
   drawMap();if(fly)focusMap(SPOTS.find(s=>s.id===id));
 }
-$('rank').addEventListener('click',e=>{const li=e.target.closest('[data-s]');if(li&&!e.target.closest('a'))showSpot(li.dataset.s)});
+$('rank').addEventListener('click',e=>{const li=e.target.closest('[data-s]');if(li&&!e.target.closest('a')){openPop=li.dataset.s;showSpot(li.dataset.s)}});
 const key=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li')){e.preventDefault();e.target.click()}};
 $('rank').addEventListener('keydown',key);$('parks').addEventListener('keydown',key);
 
@@ -1111,6 +1114,7 @@ function initMap(){
   const ov={'Olas animadas':wl,'Avisos IPMA':lyr.ipma};if(!inClaude)ov['Nombres y carreteras']=names;
   lyr.ctl=L.control.layers(base,Object.assign(ov,{'Miradores':lyr.spots,'Aparcamientos':lyr.parks,'Recorrido a pie':lyr.route,'Zona restringida':lyr.zone}),{collapsed:innerWidth<700});lyr.ctl.addTo(map);
   L.control.scale({imperial:false}).addTo(map);
+  map.on('popupclose',()=>{if(!redraw)openPop=null});
   (inClaude?ortoLocal:base['Satélite (Esri)']).addTo(map);names.addTo(map);
   [wl,lyr.ipma,lyr.zone,lyr.route,lyr.parks,lyr.spots].forEach(l=>l.addTo(map));
   for(const k in base)base[k].on('tileload',()=>{tOk++}).on('tileerror',()=>{tErr++;if(tErr>=6&&!tOk)toSvg()});
@@ -1125,20 +1129,24 @@ function icon(c,t,cls,sel){return L.divIcon({className:'',html:`<div class="mk $
 const SEA_COAST=[[39.6300,-9.0830],[39.6200,-9.0852],[39.6160,-9.0866],[39.6128,-9.0860],[39.6104,-9.0857],[39.6071,-9.0853],[39.6052,-9.0851],[39.6045,-9.0858],[39.6045,-9.0844],[39.6044,-9.0830],[39.6040,-9.0814],[39.6036,-9.0793],[39.6035,-9.0773],[39.6029,-9.0770],[39.6021,-9.0763],[39.6011,-9.0755],[39.6000,-9.0750],[39.5985,-9.0747],[39.5950,-9.0745],[39.5910,-9.0748],[39.5885,-9.0760],[39.5870,-9.0745],[39.5850,-9.0730]];
 const SEA=[[39.70,-9.079],[39.66,-9.081]].concat(SEA_COAST,[[39.50,-9.07],[39.50,-9.30],[39.70,-9.30]]);
 const BAND=[[39.64,-9.10],[39.64,-9.0815],...SEA_COAST,[39.585,-9.10]];
+let openPop=null,redraw=false;
+function popHtml(n,q,info){return `<b>${esc(n)}</b><br><span class="small">${esc(info)}</span><div class="links"><a href="${gm(q)}" target="_blank" rel="noopener">Ver en Google Maps</a> · <a href="${gd(q)}" target="_blank" rel="noopener">Cómo llegar</a></div>`}
 function drawMap(){
   if(!R.length)return;
   if(useSvg){drawSvg();return}
   if(!map)return;
   const pk=R[cur].parkAt(hour);
-  ['spots','parks','route','zone','ipma'].forEach(k=>lyr[k].clearLayers());
+  redraw=true;['spots','parks','route','zone','ipma'].forEach(k=>lyr[k].clearLayers());redraw=false;
   SP.forEach(s=>{const c=s.off?'#888':col(s.sat);
     const m=L.marker(llOf(s),{icon:icon(c,s.off?'×':'','',s.id===selSpot&&!selPark),title:s.n,zIndexOffset:s.id===selSpot&&!selPark?1000:0}).bindTooltip(`${s.s}${s.off?' (cerrado)':' · '+s.sc}`,{permanent:true,direction:'right',className:'lbl',offset:[12,0]});
-    m.on('click',()=>{selPark=null;showSpot(s.id,false)});
-    lyr.spots.addLayer(m)});
+    m.bindPopup(popHtml(s.n,s.q,s.off?'Cierre probable este día':'Gente: '+lab(s.sat).toLowerCase()+(s.best?' · ~'+s.best.tot+' min desde que llegas':'')),{className:'pop',autoPan:true});
+    m.on('click',()=>{openPop=s.id;selPark=null;showSpot(s.id,false)});
+    lyr.spots.addLayer(m);if(openPop===s.id)m.openPopup()});
   pk.forEach(p=>{const c=p.off||p.full?'#888':col(p.occ);
     const m=L.marker(llOf(p),{icon:icon(c,p.off?'×':'P','p',p.id===selPark),title:p.n,zIndexOffset:p.id===selPark?1000:0}).bindTooltip(p.n+(p.off?' · cerrado':p.full?' · lleno':' · '+Math.round(p.occ*100)+' %'),{direction:'top',className:'lbl'});
-    m.on('click',()=>{selPark=p.id;renderParks();drawMap()});
-    lyr.parks.addLayer(m)});
+    m.bindPopup(popHtml(p.n,p.q,p.off?'Cerrado o sin parada este día':p.full?'Lleno a esa hora':Math.round(p.occ*100)+' % ocupado'+(p.fillH!=null?' · se llena ~'+hm(p.fillH):'')),{className:'pop',autoPan:true});
+    m.on('click',()=>{openPop=p.id;selPark=p.id;renderParks();drawMap()});
+    lyr.parks.addLayer(m);if(openPop===p.id)m.openPopup()});
   const s=SP.find(x=>x.id===selSpot);
   if(s&&s.best&&!s.off){
     const pts=s.best.fun?[llOf(s.best.p),FUN_BOT,FUN_TOP,llOf(s)]:[llOf(s.best.p),llOf(s)];
