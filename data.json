@@ -1,0 +1,22 @@
+{
+ "updated": "2026-12-15T17:20:00+01:00",
+ "source": "Previsión guardada: nazarequalifica.pt, surf-nazare.com, surf-forecast.com y yr.no (15/12/2026)",
+ "days": [
+  {"date":"2026-12-17","n":"Jue 17","wk":0,"h":[3.4,3.5],"T":11,"dir":"WNW","bws":51,"rain":12,"tmax":15,"tmin":12,"wind":20,"sky":"Lluvia, fuerte al anochecer",
+   "slots":[["Mañana",2.5,13,"NW 20","Lateral de mar",1],["Tarde",2.4,12,"W 20","De mar",3],["Noche",2.4,12,"SW 20","Lateral de mar",5]],"tide":"Pleamar 07:53 y 20:36 · bajamar 14:17"},
+  {"date":"2026-12-18","n":"Vie 18","wk":0,"h":[4.6,4.7],"T":12,"dir":"NW","bws":63,"rain":1.7,"tmax":16,"tmin":15,"wind":15,"sky":"Nublado, algo de lluvia por la mañana",
+   "slots":[["Mañana",3.0,12,"NW 15","Lateral de mar",1],["Tarde",3.5,13,"WNW 15","Lateral de mar",0],["Noche",3.5,13,"WSW 15","Lateral de mar",1]],"tide":"Pleamar 08:55 y 21:42 · bajamar 15:20"},
+  {"date":"2026-12-19","n":"Sáb 19","wk":1,"h":[4.5,7.8],"T":13,"dir":"NW","bws":61,"rain":6.3,"tmax":16,"tmin":13,"wind":40,"sky":"Chubascos, viento creciente",
+   "slots":[["Mañana",3.5,13,"WSW 25","Lateral de mar",1],["Tarde",4.0,12,"WNW 40","Lateral de mar",2],["Noche",7.5,16,"NW 45","Lateral de mar",5]],"tide":"Pleamar 10:02 y 22:46 · bajamar 16:24"},
+  {"date":"2026-12-20","n":"Dom 20","wk":1,"h":[8.5,9.0],"T":15,"dir":"NW","bws":93,"rain":10,"tmax":14,"tmin":12,"wind":35,"sky":"Chubascos, viento fuerte del NNW",
+   "slots":[["Mañana",7.5,17,"NNW 40","Lateral de mar",1],["Tarde",7.0,16,"NNW 35","Lateral de mar",0],["Noche",5.5,15,"NNW 25","Lateral",0]],"tide":"Pleamar 11:08 · bajamar 17:25"},
+  {"date":"2026-12-21","n":"Lun 21","wk":0,"h":[5.4,6.2],"T":13,"dir":"NW","bws":70,"rain":0.8,"tmax":15,"tmin":13,"wind":29,"sky":"Nubes y claros, casi seco",
+   "slots":[["Mañana",5.8,13,"W 29","De mar (estimado)",0],["Tarde",5.8,13,"W 29","De mar (estimado)",0],["Noche",5.4,12,"W 25","De mar (estimado)",1]],"tide":"Sin datos de marea en las fuentes consultadas"}
+ ],
+ "ipma": {
+  "updated": "2026-12-15T13:08:00Z",
+  "covers": "hasta el 18/12 por la mañana",
+  "area": "Leiria",
+  "warnings": []
+ }
+}
