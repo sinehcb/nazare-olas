@@ -801,8 +801,6 @@ th{font-size:12px;color:var(--mut);font-weight:500}
 .pk .t{display:flex;justify-content:space-between;gap:6px;align-items:baseline;font-weight:600}
 .pk .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk .m{color:var(--mut);font-size:12px}
-#gkeyBox input{font:inherit;font-size:13px;background:#0b1433;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-height:32px;width:14em}
-#gkeyBox button{min-height:32px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:13px}
 #wLbl{font-size:13px;font-weight:500}
 .zb{position:absolute;left:10px;top:10px;z-index:460;display:grid;gap:4px}
 .zb button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#0b1433e6;color:var(--ink);font-size:18px;line-height:1}
@@ -854,7 +852,6 @@ th{font-size:12px;color:var(--mut);font-weight:500}
       <span>Olas: crestas que avanzan desde la dirección del mar de fondo, con grosor y color según la altura y separación según el periodo. Crecen sobre la cabeza del cañón y bajan al abrigo del promontorio. Trazos blancos finos: viento.</span>
       <span>Ubicaciones aproximadas: arrastra un punto para corregirlo.</span>
       <button id="resetPos">Restablecer posiciones</button>
-      <span id="gkeyBox" hidden><label for="gkey">Clave de Google Maps</label> <input id="gkey" type="password" autocomplete="off" placeholder="pega tu clave"> <button id="gkeySave">Guardar</button></span>
     </div>
   </div>
   </div>
@@ -1115,7 +1112,6 @@ function initMap(){
   const wl=L.layerGroup().on('add',()=>{wOn=true}).on('remove',()=>{wOn=false});
   lyr.spots=L.layerGroup();lyr.parks=L.layerGroup();lyr.route=L.layerGroup();lyr.zone=L.layerGroup();lyr.ipma=L.layerGroup();
   const ov={'Olas animadas':wl,'Avisos IPMA':lyr.ipma};if(!inClaude)ov['Nombres y carreteras']=names;
-  if(!inClaude){$('gkeyBox').hidden=false;const k=store.get('nz_gkey','');if(k)addGoogle(k,base)}
   lyr.ctl=L.control.layers(base,Object.assign(ov,{'Miradores':lyr.spots,'Aparcamientos':lyr.parks,'Recorrido a pie':lyr.route,'Zona restringida':lyr.zone}),{collapsed:innerWidth<700});lyr.ctl.addTo(map);
   L.control.scale({imperial:false}).addTo(map);
   (inClaude?ortoLocal:base['Satélite (Esri)']).addTo(map);names.addTo(map);
@@ -1123,15 +1119,6 @@ function initMap(){
   for(const k in base)base[k].on('tileload',()=>{tOk++}).on('tileerror',()=>{tErr++;if(tErr>=6&&!tOk)toSvg()});
   setTimeout(()=>{if(!tOk&&tErr)toSvg()},10000);
 }
-// Google Maps (Map Tiles API oficial, con clave propia; solo en el archivo descargado)
-async function addGoogle(key,base){
-  const mk=async(type,label)=>{try{const r=await fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:type,language:'es-ES',region:'ES'})});
-    const j=await r.json();if(!j.session)throw new Error(j.error&&j.error.message||'sin sesión');
-    const l=L.tileLayer('https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session='+j.session+'&key='+encodeURIComponent(key),{maxZoom:21,attribution:'Mapa © Google'});
-    if(lyr.ctl)lyr.ctl.addBaseLayer(l,label);else base[label]=l;return l}catch(e){$('gkeyBox').title='Google: '+e.message;return null}};
-  const g=await mk('roadmap','Google callejero');await mk('satellite','Google satélite');if(g&&map){for(const k in base)map.removeLayer(base[k]);g.addTo(map)}
-}
-$('gkeySave').addEventListener('click',()=>{const k=$('gkey').value.trim();store.set('nz_gkey',k);$('gkey').value='';if(k&&map&&!LOCAL)addGoogle(k,{})});
 function toSvg(){
   if(useSvg)return;useSvg=true;$('lmap').hidden=true;$('svgwrap').hidden=false;
   const d=document.createElement('div');d.id='tAviso';d.textContent='Vista esquemática: el callejero y el satélite se ven en el archivo HTML descargado.';
