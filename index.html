@@ -1003,7 +1003,9 @@ function verdict(){
   const best=R.map((r,i)=>[r.go,i]).sort((a,b)=>b[0]-a[0]);
   const calm=R.map((r,i)=>[r.go*(1-r.crowd*.5),i]).sort((a,b)=>b[0]-a[0])[0][1];
   const b=best[0][1];
-  $('verdict').innerHTML=`<span class="pill">Mejores olas: <b>${esc(DAYS[b].n)}</b> (${DAYS[b].h.join('–')} m)${R[b].lastGood?', llega antes de las <b>'+hm(R[b].lastGood)+'</b>':''}</span>`+
+  const g=DAYS.map((d,i)=>[avg(d.h),i]).sort((u,v)=>v[0]-u[0])[0][1];
+  $('verdict').innerHTML=`<span class="pill">Olas más grandes: <b>${esc(DAYS[g].n)}</b> (${DAYS[g].h.join('–')} m)${R[g].lastGood?', llega antes de las <b>'+hm(R[g].lastGood)+'</b>':''}</span>`+
+   `<span class="pill">Mejor día para ir (olas, tiempo y avisos): <b>${esc(DAYS[b].n)}</b></span>`+
    `<span class="pill">Mejor relación olas / gente: <b>${esc(DAYS[calm].n)}</b></span>`+
    `<span class="pill">Peor día: <b>${esc(DAYS[best[best.length-1][1]].n)}</b></span>`;
   const big=DAYS.findIndex(d=>avg(d.h)>=7);
