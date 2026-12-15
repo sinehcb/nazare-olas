@@ -776,7 +776,7 @@ th{font-size:12px;color:var(--mut);font-weight:500}
 .wbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 10px;border-bottom:1px solid var(--line);background:#0b1433}
 .wbar input{flex:1 1 160px;accent-color:#f7e463;min-height:32px}
 .wbar button{min-height:32px;min-width:38px;border-radius:8px;border:1px solid var(--line);background:var(--c3);color:#0b1433;font-weight:800}
-.pk{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.pk{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .pk li{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#0b143399;font-size:13px;cursor:pointer;line-height:1.35}
 .pk li.sel{border-color:var(--c3)}
 .pk .t{display:flex;justify-content:space-between;gap:6px;align-items:baseline;font-weight:600}
@@ -812,6 +812,11 @@ th{font-size:12px;color:var(--mut);font-weight:500}
       <div class="scroll"><table id="slots"></table></div>
       <p class="small" id="tides"></p>
     </div>
+    <div class="panel" id="pPark">
+      <h2>Dónde aparcar</h2>
+      <div class="small" id="parksub"></div>
+      <ol class="pk" id="parks"></ol>
+    </div>
   </div>
   <div class="col" id="colC">
   <div class="mapbox" id="pMap">
@@ -832,11 +837,6 @@ th{font-size:12px;color:var(--mut);font-weight:500}
       <button id="resetPos">Restablecer posiciones</button>
       <span id="gkeyBox" hidden><label for="gkey">Clave de Google Maps</label> <input id="gkey" type="password" autocomplete="off" placeholder="pega tu clave"> <button id="gkeySave">Guardar</button></span>
     </div>
-  </div>
-  <div class="panel" id="pPark">
-    <h2>Dónde aparcar</h2>
-    <div class="small" id="parksub"></div>
-    <ol class="pk" id="parks"></ol>
   </div>
   </div>
   <div class="col" id="colR">
@@ -983,7 +983,7 @@ function calc(d){
 const vis=Object.assign({pDays:1,pPark:1,pMar:1,pSpots:1,pIpma:1,pMeth:0},store.get('nz_vis',{}));delete vis.pMap;
 function applyVis(){
   document.querySelectorAll('#tog [data-p]').forEach(b=>{const on=!!vis[b.dataset.p];b.setAttribute('aria-pressed',on);$(b.dataset.p).hidden=!on});
-  $('colL').hidden=!vis.pMar;$('colR').hidden=!vis.pSpots&&!vis.pIpma;
+  $('colL').hidden=!vis.pMar&&!vis.pPark;$('colR').hidden=!vis.pSpots&&!vis.pIpma;
   const g=$('grid');g.classList.toggle('noL',$('colL').hidden);g.classList.toggle('noR',$('colR').hidden);
   store.set('nz_vis',vis);if(map)setTimeout(()=>map.invalidateSize(),60);
 }
