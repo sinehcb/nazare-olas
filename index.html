@@ -869,7 +869,7 @@ th{font-size:12px;color:var(--mut);font-weight:500}
     <li><b>Aparcamiento:</b> la demanda de coches se reparte a lo largo de la mañana (la mayoría llega entre 8:00 y 12:00) y va llenando primero los aparcamientos más cercanos. Con eso se calcula la hora de llenado de cada uno, la cola en las carreteras de acceso al Sítio y a la Praia do Norte, el tiempo de buscar plaza y la espera para salir. Las capacidades son relativas, no plazas contadas.</li>
     <li><b>Tiempo hasta el mirador:</b> cola de acceso + buscar plaza + caminar (unos 14 min/km por terreno irregular) + espera del funicular si se usa. Penaliza la puntuación del mirador.</li>
     <li><b>Avisos IPMA:</b> nivel de aviso del distrito de Leiria por tipo (agitación marítima, viento, precipitación, trovoada). Un aviso naranja o rojo de agitación marítima hace muy probable el cierre del Forte y del borde de la arriba; los de viento y lluvia penalizan los miradores expuestos. El IPMA emite avisos con unos 3 días de antelación.</li>
-    <li><b>Sin límite de fechas:</b> la página muestra siempre los próximos 7 días a partir de hoy. El archivo descargado, abierto con internet, toma cada 30 min la previsión horaria de Open-Meteo (oleaje en mar abierto y tiempo, hasta 16 días) y los avisos del IPMA; la altura en mar abierto se convierte a altura en la Praia do Norte con el factor que relaciona ambas en la última previsión de las webs de surf. La versión en claude.ai se actualiza cada mañana con una tarea programada. Fin de semana y festivos nacionales cuentan como días de más afluencia; la probabilidad de prueba de la WSL solo se aplica del 1 de noviembre al 31 de marzo.</li>
+    <li><b>Sin límite de fechas:</b> la página muestra siempre los próximos 14 días a partir de hoy; cada día que pasa desaparece y se añade uno nuevo al final. Más allá de 5–7 días la previsión de oleaje es orientativa. El archivo descargado, abierto con internet, toma cada 30 min la previsión horaria de Open-Meteo (oleaje en mar abierto y tiempo, hasta 16 días) y los avisos del IPMA; la altura en mar abierto se convierte a altura en la Praia do Norte con el factor que relaciona ambas en la última previsión de las webs de surf. La versión en claude.ai se actualiza cada mañana con una tarea programada. Fin de semana y festivos nacionales cuentan como días de más afluencia; la probabilidad de prueba de la WSL solo se aplica del 1 de noviembre al 31 de marzo.</li>
     <li><b>Restricciones:</b> en días de prueba se cierra el Forte y no se puede parar junto al Farol ni en el Sítio; se recomienda aparcar en la Praia do Norte o fuera y caminar más de 1 km. La Câmara y la Capitanía ya cortaron la carretera del Farol con olas gigantes sin prueba (oct. 2020). Aparca solo donde esté permitido.</li>
   </ul>
   <h3>Fuentes en directo para el día que vayas</h3>
@@ -1264,7 +1264,7 @@ const HOL=['01-01','04-25','05-01','06-10','08-15','10-05','11-01','12-01','12-0
 const todayISO=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 function prepDays(days){
   const t=todayISO();let ds=days.filter(d=>d.date>=t);const stale=!ds.length;if(stale)ds=days.slice(-3);
-  ds=ds.slice(0,7).map(d=>{const dt=new Date(d.date+'T12:00:00'),wd=dt.getDay();
+  ds=ds.slice(0,14).map(d=>{const dt=new Date(d.date+'T12:00:00'),wd=dt.getDay();
     const n=dt.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');
     return {...d,n:n[0].toUpperCase()+n.slice(1,3)+' '+dt.getDate(),wk:(wd===0||wd===6||HOL.includes(d.date.slice(5)))?1:0,tide:d.tide||''}});
   return {ds,stale}}
@@ -1297,7 +1297,7 @@ async function live(){
     const hsMax=ref.map(d=>{const v=m.hourly.time.map((t,i)=>t.startsWith(d.date)?m.hourly.wave_height[i]:null).filter(x=>x!=null);return v.length?Math.max(...v):null});
     const pairs=ref.map((d,i)=>hsMax[i]?avg(d.h)/hsMax[i]:null).filter(x=>x&&x>.8&&x<4);
     const k=pairs.length?pairs.reduce((a,b)=>a+b)/pairs.length:store.get('nz_k',1.6);store.set('nz_k',k);
-    const t0=todayISO(),dates=[...new Set(m.hourly.time.map(t=>t.slice(0,10)))].filter(x=>x>=t0).slice(0,7);
+    const t0=todayISO(),dates=[...new Set(m.hourly.time.map(t=>t.slice(0,10)))].filter(x=>x>=t0).slice(0,14);
     const old=Object.fromEntries(DATA.days.map(d=>[d.date,d]));
     nd.days=dates.map(dt=>old[dt]||{date:dt,h:[0,0],T:0,dir:'NW',bws:0,rain:0,tmax:0,tmin:0,wind:0,sky:'',slots:[],tide:''}).map(d=>{
       const hrs=[];for(let h=0;h<24;h++){const t=d.date+'T'+String(h).padStart(2,'0')+':00';const i=idx(m.hourly.time,t),j=idx(w.hourly.time,t);if(i<0||j<0)continue;
